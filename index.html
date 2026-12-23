@@ -42,6 +42,16 @@
   .ligne span:first-child { width:110px; }
   .jauge { flex:1; background:var(--bord); border-radius:6px; height:14px; overflow:hidden; }
   .jauge div { background:var(--violet); height:100%; }
+  .hero { text-align:center; padding:56px 16px; border-radius:20px; background:radial-gradient(ellipse at top, #2e1a5e, transparent 70%); }
+  .hero h1 { font-size:clamp(1.9rem, 6vw, 3.2rem); margin:18px 0; }
+  .hero em { font-style:normal; color:var(--clair); }
+  .hero p { color:var(--gris); max-width:640px; margin:0 auto 26px; }
+  .hero .bouton { margin:4px; }
+  .etiquette { border:1px solid var(--violet); color:var(--clair); border-radius:20px; padding:5px 14px; font-size:.8rem; }
+  .bloc { margin:44px 0; }
+  .bloc h2, .appel h2 { text-align:center; margin-bottom:20px; }
+  .appel { text-align:center; background:var(--carte); border:1px solid var(--violet); border-radius:20px; padding:34px 18px; }
+  .appel p { color:var(--gris); margin-bottom:18px; }
   footer { text-align:center; color:var(--gris); padding:22px; font-size:.8rem; }
 </style>
 </head>
@@ -206,19 +216,56 @@ async function verifierSiret(siret) {
 }
 
 function accueil() {
+  const texte = !utilisateur ? "Créer mon compte" : data.profil ? "Ouvrir mon espace" : "Compléter mon profil";
+  const cartes = l => l.map(([t, d]) => `<div class="carte"><h3>${t}</h3><p>${d}</p></div>`).join("");
   $("#page").innerHTML = `
-    <div class="intro">
-      <h1>La maintenance et la gestion<br>de votre entreprise au même endroit</h1>
-      <p>NOVERA aide les entreprises industrielles à suivre leurs machines, leurs interventions, leurs commandes et leurs pièces.</p>
-      <button class="bouton" id="commencer">${utilisateur ? "Ouvrir mon espace" : "Créer un compte"}</button>
+    <div class="hero">
+      <span class="etiquette">Gestion et maintenance industrielle</span>
+      <h1>Votre atelier sous contrôle,<br><em>au même endroit.</em></h1>
+      <p>NOVERA réunit vos machines, vos interventions, vos commandes et votre stock de pièces dans un seul espace, pour arrêter de chercher l'information d'un fichier à l'autre.</p>
+      <button class="bouton" data-aller>${texte}</button>
+      <button class="bouton discret" id="voir">Découvrir NOVERA</button>
     </div>
-    <div class="grille">
-      <div class="carte"><h3>Machines</h3><p>Références, dernières révisions et alertes de retard.</p></div>
-      <div class="carte"><h3>Commandes</h3><p>Objet, quantité, prix et coordonnées du demandeur.</p></div>
-      <div class="carte"><h3>Statistiques</h3><p>Chiffre d'affaires comparé à votre objectif.</p></div>
-      <div class="carte"><h3>Organisation</h3><p>Interventions, clients, stock de pièces et équipe.</p></div>
+
+    <section class="bloc" id="decouvrir">
+      <h2>Le quotidien que nous voulons simplifier</h2>
+      <div class="grille">${cartes([
+        ["Une révision oubliée", "Chaque machine affiche sa prochaine révision et signale les retards."],
+        ["Des informations dispersées", "Commandes, clients et pièces sont rangés dans le même outil."],
+        ["Peu de visibilité", "Vos chiffres sont calculés à partir de ce que vous saisissez."]
+      ])}</div>
+    </section>
+
+    <section class="bloc">
+      <h2>Tout ce qu'il faut pour vous organiser</h2>
+      <div class="grille">${cartes([
+        ["Machines", "Référence, emplacement, dernière et prochaine révision."],
+        ["Interventions", "Préventif, dépannage ou contrôle : technicien, coût et statut."],
+        ["Commandes reçues", "Objet, nombre, prix, total et coordonnées du demandeur."],
+        ["Clients", "Les contacts de vos clients réunis dans une liste."],
+        ["Stock de pièces", "Une alerte quand une pièce atteint son seuil."],
+        ["Équipe", "Les postes et coordonnées de vos collaborateurs."],
+        ["Statistiques", "Chiffre d'affaires par mois et comparaison avec votre objectif."],
+        ["Sauvegarde", "Téléchargez une copie de vos données quand vous le souhaitez."]
+      ])}</div>
+    </section>
+
+    <section class="bloc">
+      <h2>Commencez en trois étapes</h2>
+      <div class="grille">${cartes([
+        ["1. Créez votre compte", "Avec l'e-mail de l'entreprise, confirmé par un lien."],
+        ["2. Présentez votre entreprise", "Adresse, SIRET, effectif et objectif annuel."],
+        ["3. Ajoutez vos données", "Commencez par vos machines : les alertes suivent."]
+      ])}</div>
+    </section>
+
+    <div class="appel">
+      <h2>Prêt à mettre de l'ordre dans votre atelier ?</h2>
+      <p>NOVERA est en version de test. Vos retours nous aident à la construire.</p>
+      <button class="bouton" data-aller>${texte}</button>
     </div>`;
-  $("#commencer").onclick = () => aller(!utilisateur ? "inscription" : data.profil ? "tableau" : "profil");
+  document.querySelectorAll("[data-aller]").forEach(x => x.onclick = () => aller(!utilisateur ? "inscription" : data.profil ? "tableau" : "profil"));
+  $("#voir").onclick = () => $("#decouvrir").scrollIntoView({ behavior:"smooth" });
 }
 
 function profil() {
