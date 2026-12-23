@@ -51,17 +51,28 @@
   <nav id="menu"></nav>
 </header>
 <main id="page"></main>
-<footer>© 2026 NOVERA · Version de démonstration</footer>
+<footer>© 2026 NOVERA · Version de test</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const CLE = "novera-maintenance";
+// Connexion au projet Supabase
+const SUPABASE_URL = "https://qsqrskrjjwcdlwmibhus.supabase.co";
+const SUPABASE_CLE = "sb_publishable_k6cZxrhgutKNf5Snqlkb2Q_2nl3CLrf"; // jamais la clé "secret" ni "service_role"
+
 const vide = () => ({ profil:null, machines:[], interventions:[], commandes:[], clients:[], pieces:[], employes:[] });
 let data = vide();
-try { data = Object.assign(vide(), JSON.parse(localStorage.getItem(CLE))); } catch (e) {}
+let utilisateur = null;
+let sb = null;
+try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_CLE); } catch (e) {}
 
+let file = Promise.resolve();
 function sauver() {
-  try { localStorage.setItem(CLE, JSON.stringify(data)); }
-  catch (e) { alert("Impossible d'enregistrer dans ce navigateur."); }
+  if (!utilisateur) return;
+  const ligne = { user_id:utilisateur.id, donnees:JSON.parse(JSON.stringify(data)) };
+  file = file.then(async () => {
+    const { error } = await sb.from("espaces").upsert(ligne);
+    if (error) throw error;
+  }).catch(() => alert("Enregistrement impossible. Vérifiez votre connexion puis recommencez."));
 }
 
 const $ = s => document.querySelector(s);
@@ -79,7 +90,7 @@ const CHAMPS_PROFIL = [
   ["cp","Code postal","text",null,true],
   ["ville","Ville","text",null,true],
   ["tel","Téléphone","tel"],
-  ["siret","SIRET","text"],
+  ["siret","SIRET (14 chiffres)","text",null,true],
   ["activite","Secteur d'activité","text"],
   ["effectif","Nombre de salariés","number"],
   ["objectif","Objectif de chiffre d'affaires annuel (€)","number"]
@@ -135,11 +146,63 @@ const total = c => Number(c.quantite) * Number(c.prix);
 function aller(p) { page = p; edition = null; afficher(); }
 
 function menu() {
-  const liens = data.profil
-    ? [["accueil","Accueil"], ["tableau","Statistiques"], ...Object.entries(SECTIONS).map(([k, s]) => [k, s.titre]), ["profil","Profil"]]
-    : [["accueil","Accueil"], ["profil","Créer mon profil"]];
+  let liens = [["accueil","Accueil"], ["connexion","Se connecter"], ["inscription","Créer un compte"]];
+  if (utilisateur) liens = data.profil
+    ? [["accueil","Accueil"], ["tableau","Statistiques"], ...Object.entries(SECTIONS).map(([k, s]) => [k, s.titre]), ["profil","Profil"], ["sortir","Se déconnecter"]]
+    : [["profil","Mon entreprise"], ["sortir","Se déconnecter"]];
   $("#menu").innerHTML = liens.map(([k, t]) => `<button data-p="${k}" class="${k === page ? "actif" : ""}">${t}</button>`).join("");
-  document.querySelectorAll("#menu button").forEach(b => b.onclick = () => aller(b.dataset.p));
+  document.querySelectorAll("#menu button").forEach(b => b.onclick = () => b.dataset.p === "sortir" ? sb.auth.signOut() : aller(b.dataset.p));
+}
+
+const ADRESSE_SITE = location.origin + location.pathname;
+
+function compte(mode) {
+  const titres = { connexion:"Se connecter", inscription:"Créer un compte", oubli:"Mot de passe oublié", nouveau:"Nouveau mot de passe" };
+  const email = `<label>E-mail de l'entreprise<input name="email" type="email" autocomplete="email" required></label>`;
+  const mdp = `<label>Mot de passe<input name="mdp" type="password" minlength="8" required></label>`;
+  $("#page").innerHTML = `<div class="carte" style="max-width:420px;margin:auto">
+    <h2>${titres[mode]}</h2>
+    <form id="f" style="grid-template-columns:1fr">
+      ${mode !== "nouveau" ? email : ""}${mode !== "oubli" ? mdp : ""}
+      <button class="bouton">Valider</button>
+    </form>
+    <p id="msg" class="bientot"></p>
+    ${mode === "connexion" ? '<button class="bouton petit discret" id="oubli">Mot de passe oublié ?</button>' : ""}
+  </div>`;
+  const dire = t => $("#msg").textContent = t;
+  if (!sb) dire("La connexion n'est pas encore configurée (adresse et clé Supabase).");
+  if ($("#oubli")) $("#oubli").onclick = () => aller("oubli");
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    if (!sb) return;
+    const { email, mdp } = Object.fromEntries(new FormData(e.target));
+    dire("Patientez…");
+    let res;
+    if (mode === "connexion") res = await sb.auth.signInWithPassword({ email, password:mdp });
+    if (mode === "inscription") res = await sb.auth.signUp({ email, password:mdp, options:{ emailRedirectTo:ADRESSE_SITE } });
+    if (mode === "oubli") res = await sb.auth.resetPasswordForEmail(email, { redirectTo:ADRESSE_SITE });
+    if (mode === "nouveau") res = await sb.auth.updateUser({ password:mdp });
+    if (res.error) {
+      const messages = { invalid_credentials:"E-mail ou mot de passe incorrect.", email_not_confirmed:"Confirmez d'abord votre e-mail avec le lien reçu.", weak_password:"Mot de passe trop faible.", email_address_not_authorized:"Cet e-mail n'est pas encore autorisé par le service d'envoi." };
+      dire(messages[res.error.code] || "Erreur : " + res.error.message);
+    } else if (mode === "inscription") dire("Vérifiez votre boîte mail et cliquez sur le lien de confirmation.");
+    else if (mode === "oubli") dire("Si ce compte existe, un e-mail vient d'être envoyé.");
+    else if (mode === "nouveau") aller(data.profil ? "tableau" : "profil");
+  };
+}
+
+// Vérifie que le SIRET est bien formé puis qu'il figure dans l'annuaire officiel des entreprises
+async function verifierSiret(siret) {
+  if (!/^\d{14}$/.test(siret)) return "Le SIRET doit contenir 14 chiffres.";
+  try {
+    const rep = await fetch("https://recherche-entreprises.api.gouv.fr/search?q=" + siret);
+    if (!rep.ok) throw 0;
+    const { results } = await rep.json();
+    const trouve = results.some(e => [e.siege, ...(e.matching_etablissements || [])].some(x => x && x.siret === siret && x.etat_administratif !== "F"));
+    return trouve ? "" : "Aucun établissement ouvert trouvé avec ce SIRET.";
+  } catch (e) {
+    return "Vérification du SIRET indisponible pour le moment. Réessayez plus tard.";
+  }
 }
 
 function accueil() {
@@ -147,7 +210,7 @@ function accueil() {
     <div class="intro">
       <h1>La maintenance et la gestion<br>de votre entreprise au même endroit</h1>
       <p>NOVERA aide les entreprises industrielles à suivre leurs machines, leurs interventions, leurs commandes et leurs pièces.</p>
-      <button class="bouton" id="commencer">${data.profil ? "Ouvrir mon tableau de bord" : "Créer mon profil"}</button>
+      <button class="bouton" id="commencer">${utilisateur ? "Ouvrir mon espace" : "Créer un compte"}</button>
     </div>
     <div class="grille">
       <div class="carte"><h3>Machines</h3><p>Références, dernières révisions et alertes de retard.</p></div>
@@ -155,14 +218,14 @@ function accueil() {
       <div class="carte"><h3>Statistiques</h3><p>Chiffre d'affaires comparé à votre objectif.</p></div>
       <div class="carte"><h3>Organisation</h3><p>Interventions, clients, stock de pièces et équipe.</p></div>
     </div>`;
-  $("#commencer").onclick = () => aller(data.profil ? "tableau" : "profil");
+  $("#commencer").onclick = () => aller(!utilisateur ? "inscription" : data.profil ? "tableau" : "profil");
 }
 
 function profil() {
-  const p = data.profil || {};
+  const p = data.profil || { email:utilisateur.email };
   $("#page").innerHTML = `
     <h2>${data.profil ? "Profil de l'entreprise" : "Créer mon profil"}</h2>
-    <p class="info">Démonstration : les informations restent uniquement dans ce navigateur. N'y saisissez pas de données sensibles.</p>
+    <p class="info">Compte connecté : ${esc(utilisateur.email)}. Version de test.</p>
     <div class="carte"><form id="f">${CHAMPS_PROFIL.map(c => champ(c, p[c[0]])).join("")}<button class="bouton">Enregistrer</button></form></div>
     <div class="carte"><h3>Mes données</h3>
       <button class="bouton petit" id="exporter">Télécharger une sauvegarde</button>
@@ -170,9 +233,18 @@ function profil() {
       <button class="bouton petit discret" id="exemple">Charger des exemples</button>
       <button class="bouton petit discret" id="effacer">Tout effacer</button>
     </div>`;
-  $("#f").onsubmit = e => {
+  $("#f").onsubmit = async e => {
     e.preventDefault();
-    data.profil = Object.fromEntries(new FormData(e.target));
+    const x = Object.fromEntries(new FormData(e.target));
+    x.siret = x.siret.replace(/\s/g, "");
+    if (!/^\d{5}$/.test(x.cp)) return alert("Le code postal doit contenir 5 chiffres.");
+    if (x.tel && !/^(\+33|0)[1-9]\d{8}$/.test(x.tel.replace(/[\s.-]/g, ""))) return alert("Numéro de téléphone français invalide.");
+    const bouton = e.target.querySelector("button");
+    bouton.disabled = true;
+    const erreur = await verifierSiret(x.siret);
+    bouton.disabled = false;
+    if (erreur) return alert(erreur);
+    data.profil = x;
     sauver(); aller("tableau");
   };
   $("#exporter").onclick = () => {
@@ -186,7 +258,7 @@ function profil() {
       const lu = JSON.parse(await e.target.files[0].text());
       if (!lu || !Object.keys(SECTIONS).every(k => Array.isArray(lu[k]))) throw 0;
       if (!confirm("Remplacer les données actuelles par cette sauvegarde ?")) return;
-      data = Object.assign(vide(), lu); sauver(); aller("accueil");
+      data = Object.assign(vide(), lu, { profil:data.profil }); sauver(); aller("accueil");
     } catch (err) { alert("Ce fichier n'est pas une sauvegarde NOVERA."); }
   };
   $("#exemple").onclick = () => {
@@ -281,14 +353,35 @@ function liste(cle) {
 }
 
 function afficher() {
+  if (!utilisateur && !["accueil","connexion","inscription","oubli"].includes(page)) page = "connexion";
+  if (utilisateur && !data.profil && page !== "nouveau") page = "profil";
   menu();
-  if (page === "accueil") accueil();
+  if (["connexion","inscription","oubli","nouveau"].includes(page)) compte(page);
+  else if (page === "accueil") accueil();
   else if (page === "profil") profil();
   else if (page === "tableau") tableau();
   else liste(page);
 }
 
+async function charger(session) {
+  utilisateur = session.user;
+  const { data:ligne, error } = await sb.from("espaces").select("donnees").eq("user_id", utilisateur.id).maybeSingle();
+  if (error) { utilisateur = null; alert("Impossible de charger votre espace. Réessayez."); return sb.auth.signOut(); }
+  data = Object.assign(vide(), ligne && ligne.donnees);
+  if (page !== "nouveau") page = data.profil ? "tableau" : "profil";
+  afficher();
+}
+
 afficher();
+let charge = null;
+if (sb) sb.auth.onAuthStateChange((evenement, session) => {
+  if (evenement === "PASSWORD_RECOVERY") page = "nouveau";
+  setTimeout(() => {
+    if (!session) { charge = null; utilisateur = null; data = vide(); if (evenement === "SIGNED_OUT") page = "accueil"; afficher(); }
+    else if (charge !== session.user.id) { charge = session.user.id; charger(session); }
+    else if (evenement === "PASSWORD_RECOVERY") afficher();
+  }, 0);
+});
 </script>
 </body>
 </html>
