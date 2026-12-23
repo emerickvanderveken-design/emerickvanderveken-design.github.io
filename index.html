@@ -1,15 +1,204 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mon site</title>
-  <style>
-    body { font-family: Arial, sans-serif; text-align: center; padding: 40px 16px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVERA</title>
+<style>
+  :root { --fond:#0b0910; --carte:#15111f; --bord:#2c2440; --violet:#8b5cf6; --clair:#c4b5fd; --texte:#f3f1f8; --gris:#a49db5; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui, Arial, sans-serif; background:var(--fond); color:var(--texte); line-height:1.6; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:16px 24px; border-bottom:1px solid var(--bord); }
+  .logo { font-size:1.5rem; font-weight:800; letter-spacing:4px; color:var(--clair); }
+  nav { display:flex; flex-wrap:wrap; gap:6px; }
+  nav button { background:none; border:0; color:var(--gris); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:.95rem; }
+  nav button.actif { background:var(--violet); color:#fff; }
+  main { max-width:1000px; margin:auto; padding:32px 16px; }
+  section { display:none; }
+  section.actif { display:block; }
+  h1 { font-size:2.4rem; line-height:1.2; margin-bottom:16px; }
+  h2 { margin-bottom:16px; }
+  h3 { color:var(--clair); margin-bottom:6px; }
+  .intro { text-align:center; padding:40px 0; }
+  .intro p { color:var(--gris); max-width:600px; margin:0 auto 24px; }
+  .bouton { display:inline-block; background:var(--violet); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-size:1rem; cursor:pointer; text-decoration:none; }
+  .grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; margin-bottom:24px; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:20px; }
+  .carte p { color:var(--gris); }
+  .chiffre { font-size:1.8rem; font-weight:700; color:var(--clair); }
+  .info { color:var(--gris); font-size:.9rem; margin-bottom:16px; }
+  .graphe { display:flex; align-items:flex-end; gap:10px; height:200px; }
+  .colonne { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:.75rem; color:var(--gris); }
+  .barre { width:100%; background:linear-gradient(var(--violet), #4c1d95); border-radius:6px 6px 0 0; }
+  form { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  input, select { background:var(--carte); border:1px solid var(--bord); color:var(--texte); border-radius:8px; padding:10px; flex:1; min-width:130px; }
+  .defile { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:10px; border-bottom:1px solid var(--bord); }
+  th { color:var(--gris); font-weight:500; }
+  .alerte { color:#fbbf24; font-weight:600; }
+  footer { text-align:center; color:var(--gris); padding:24px; font-size:.85rem; }
+</style>
 </head>
 <body>
-  <h1>Bienvenue sur mon site !</h1>
-  <p>Mon site est en ligne.</p>
+<header>
+  <div class="logo">NOVERA</div>
+  <nav>
+    <button data-page="accueil" class="actif">Accueil</button>
+    <button data-page="bord">Tableau de bord</button>
+    <button data-page="ventes">Ventes</button>
+    <button data-page="stocks">Stocks</button>
+    <button data-page="contact">Contact</button>
+  </nav>
+</header>
+
+<main>
+  <section id="accueil" class="actif">
+    <div class="intro">
+      <h1>Gérez votre entreprise<br>au même endroit</h1>
+      <p>NOVERA veut aider les commerces, les artisans et les restaurants à suivre leur activité sans jongler entre des dizaines d'applications.</p>
+      <button class="bouton" data-page="bord">Essayer la démo</button>
+    </div>
+    <div class="grille">
+      <div class="carte"><h3>Chiffre d'affaires</h3><p>Suivez vos revenus et votre marge en un coup d'œil.</p></div>
+      <div class="carte"><h3>Ventes</h3><p>Enregistrez chaque vente en quelques secondes.</p></div>
+      <div class="carte"><h3>Stocks</h3><p>Repérez les produits à recommander avant la rupture.</p></div>
+    </div>
+  </section>
+
+  <section id="bord">
+    <h2>Tableau de bord</h2>
+    <p class="info">Démonstration avec des données fictives, enregistrées uniquement dans votre navigateur.</p>
+    <div class="grille">
+      <div class="carte"><p>Chiffre d'affaires du mois</p><div class="chiffre" id="ca"></div></div>
+      <div class="carte"><p>Marge brute du mois</p><div class="chiffre" id="marge"></div></div>
+      <div class="carte"><p>Articles vendus</p><div class="chiffre" id="nb"></div></div>
+      <div class="carte"><p>Produits à recommander</p><div class="chiffre" id="alertes"></div></div>
+    </div>
+    <div class="carte"><h3>Chiffre d'affaires sur 6 mois</h3><div class="graphe" id="graphe"></div></div>
+  </section>
+
+  <section id="ventes">
+    <h2>Ventes</h2>
+    <form id="formVente">
+      <select id="produit"></select>
+      <input id="qteVente" type="number" min="1" step="1" placeholder="Quantité" required>
+      <button class="bouton">Ajouter la vente</button>
+    </form>
+    <div class="defile"><table>
+      <thead><tr><th>Date</th><th>Produit</th><th>Quantité</th><th>Total</th></tr></thead>
+      <tbody id="listeVentes"></tbody>
+    </table></div>
+  </section>
+
+  <section id="stocks">
+    <h2>Stocks</h2>
+    <form id="formStock">
+      <input id="nom" placeholder="Nom du produit" required>
+      <input id="qte" type="number" min="0" step="1" placeholder="Quantité" required>
+      <input id="achat" type="number" min="0" step="0.01" placeholder="Prix d'achat (€)" required>
+      <input id="vente" type="number" min="0" step="0.01" placeholder="Prix de vente (€)" required>
+      <button class="bouton">Ajouter le produit</button>
+    </form>
+    <div class="defile"><table>
+      <thead><tr><th>Produit</th><th>En stock</th><th>Prix de vente</th><th>État</th></tr></thead>
+      <tbody id="listeStocks"></tbody>
+    </table></div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <div class="carte">
+      <p>Vous voulez en savoir plus sur NOVERA ? Écrivez-nous.</p><br>
+      <!-- Remplace les 2 adresses ci-dessous par la tienne -->
+      <a class="bouton" href="mailto:contact@exemple.com">contact@exemple.com</a>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 NOVERA · Projet en cours de création</footer>
+
+<script>
+const depart = {
+  stocks: [
+    { nom:"Café en grains 1 kg", qte:24, achat:11, vente:19 },
+    { nom:"Tasse", qte:4, achat:3, vente:8 },
+    { nom:"Sirop vanille", qte:12, achat:4, vente:9 }
+  ],
+  ventes: [
+    { date:"Démo", nom:"Café en grains 1 kg", qte:40, total:760, marge:320 },
+    { date:"Démo", nom:"Tasse", qte:25, total:200, marge:125 }
+  ]
+};
+
+let data = depart;
+try { data = JSON.parse(localStorage.getItem("novera")) || depart; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+const euros = n => n.toLocaleString("fr-FR", { style:"currency", currency:"EUR" });
+
+function ligne(tbody, valeurs, classeFin) {
+  const tr = document.createElement("tr");
+  valeurs.forEach((v, i) => {
+    const td = document.createElement("td");
+    td.textContent = v;
+    if (classeFin && i === valeurs.length - 1) td.className = classeFin;
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+}
+
+function afficher() {
+  const ca = data.ventes.reduce((s, v) => s + v.total, 0);
+  $("ca").textContent = euros(ca);
+  $("marge").textContent = euros(data.ventes.reduce((s, v) => s + v.marge, 0));
+  $("nb").textContent = data.ventes.reduce((s, v) => s + v.qte, 0);
+  $("alertes").textContent = data.stocks.filter(p => p.qte <= 5).length;
+
+  const mois = ["Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
+  const montants = [620, 540, 780, 850, 910, ca];
+  const max = Math.max(...montants);
+  $("graphe").innerHTML = montants.map((m, i) =>
+    `<div class="colonne"><span>${Math.round(m)} €</span><div class="barre" style="height:${m / max * 80}%"></div><span>${mois[i]}</span></div>`
+  ).join("");
+
+  $("listeVentes").innerHTML = "";
+  data.ventes.slice().reverse().forEach(v => ligne($("listeVentes"), [v.date, v.nom, v.qte, euros(v.total)]));
+
+  $("listeStocks").innerHTML = "";
+  $("produit").innerHTML = "";
+  data.stocks.forEach((p, i) => {
+    ligne($("listeStocks"), [p.nom, p.qte, euros(p.vente), p.qte <= 5 ? "À recommander" : "OK"], p.qte <= 5 ? "alerte" : "");
+    $("produit").add(new Option(`${p.nom} (${p.qte} en stock)`, i));
+  });
+
+  try { localStorage.setItem("novera", JSON.stringify(data)); } catch (e) {}
+}
+
+document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("actif", s.id === b.dataset.page));
+  document.querySelectorAll("nav button").forEach(n => n.classList.toggle("actif", n.dataset.page === b.dataset.page));
+});
+
+$("formVente").onsubmit = e => {
+  e.preventDefault();
+  const p = data.stocks[$("produit").value];
+  const q = Number($("qteVente").value);
+  if (q > p.qte) { alert("Stock insuffisant : il reste " + p.qte); return; }
+  p.qte -= q;
+  data.ventes.push({ date:new Date().toLocaleDateString("fr-FR"), nom:p.nom, qte:q, total:q * p.vente, marge:q * (p.vente - p.achat) });
+  e.target.reset();
+  afficher();
+};
+
+$("formStock").onsubmit = e => {
+  e.preventDefault();
+  data.stocks.push({ nom:$("nom").value, qte:Number($("qte").value), achat:Number($("achat").value), vente:Number($("vente").value) });
+  e.target.reset();
+  afficher();
+};
+
+afficher();
+</script>
 </body>
 </html>
