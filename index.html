@@ -36,6 +36,7 @@
   table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:10px; border-bottom:1px solid var(--bord); }
   th { color:var(--gris); font-weight:500; }
+  .petit { padding:6px 10px; font-size:.85rem; margin-right:6px; }
   .alerte { color:#fbbf24; font-weight:600; }
   footer { text-align:center; color:var(--gris); padding:24px; font-size:.85rem; }
 </style>
@@ -56,7 +57,7 @@
   <section id="accueil" class="actif">
     <div class="intro">
       <h1>Gérez votre entreprise<br>au même endroit</h1>
-      <p>NOVERA veut aider les commerces, les artisans et les restaurants à suivre leur activité sans jongler entre des dizaines d'applications.</p>
+      <p>NOVERA veut aider les commerces à suivre leurs ventes et leurs stocks sans jongler entre des dizaines d'applications.</p>
       <button class="bouton" data-page="bord">Essayer la démo</button>
     </div>
     <div class="grille">
@@ -76,6 +77,9 @@
       <div class="carte"><p>Produits à recommander</p><div class="chiffre" id="alertes"></div></div>
     </div>
     <div class="carte"><h3>Chiffre d'affaires sur 6 mois</h3><div class="graphe" id="graphe"></div></div>
+    <div class="carte" style="margin-top:16px"><h3>Meilleures ventes</h3>
+      <div class="defile"><table><thead><tr><th>Produit</th><th>Vendus</th><th>Chiffre d'affaires</th></tr></thead><tbody id="top"></tbody></table></div>
+    </div>
   </section>
 
   <section id="ventes">
@@ -98,10 +102,11 @@
       <input id="qte" type="number" min="0" step="1" placeholder="Quantité" required>
       <input id="achat" type="number" min="0" step="0.01" placeholder="Prix d'achat (€)" required>
       <input id="vente" type="number" min="0" step="0.01" placeholder="Prix de vente (€)" required>
+      <input id="seuil" type="number" min="0" step="1" placeholder="Alerte à partir de (5)">
       <button class="bouton">Ajouter le produit</button>
     </form>
     <div class="defile"><table>
-      <thead><tr><th>Produit</th><th>En stock</th><th>Prix de vente</th><th>État</th></tr></thead>
+      <thead><tr><th>Produit</th><th>En stock</th><th>Prix de vente</th><th>État</th><th>Actions</th></tr></thead>
       <tbody id="listeStocks"></tbody>
     </table></div>
   </section>
@@ -148,12 +153,21 @@ function ligne(tbody, valeurs, classeFin) {
   tbody.appendChild(tr);
 }
 
+function bouton(parent, texte, action) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "bouton petit";
+  b.textContent = texte;
+  b.onclick = action;
+  parent.appendChild(b);
+}
+
 function afficher() {
   const ca = data.ventes.reduce((s, v) => s + v.total, 0);
   $("ca").textContent = euros(ca);
   $("marge").textContent = euros(data.ventes.reduce((s, v) => s + v.marge, 0));
   $("nb").textContent = data.ventes.reduce((s, v) => s + v.qte, 0);
-  $("alertes").textContent = data.stocks.filter(p => p.qte <= 5).length;
+  $("alertes").textContent = data.stocks.filter(p => p.qte <= (p.seuil ?? 5)).length;
 
   const mois = ["Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
   const montants = [620, 540, 780, 850, 910, ca];
@@ -168,9 +182,25 @@ function afficher() {
   $("listeStocks").innerHTML = "";
   $("produit").innerHTML = "";
   data.stocks.forEach((p, i) => {
-    ligne($("listeStocks"), [p.nom, p.qte, euros(p.vente), p.qte <= 5 ? "À recommander" : "OK"], p.qte <= 5 ? "alerte" : "");
+    const bas = p.qte <= (p.seuil ?? 5);
+    ligne($("listeStocks"), [p.nom, p.qte, euros(p.vente), bas ? "À recommander" : "OK"]);
+    const tr = $("listeStocks").lastChild;
+    if (bas) tr.lastChild.className = "alerte";
+    const actions = tr.insertCell();
+    bouton(actions, "+10", () => { p.qte += 10; afficher(); });
+    bouton(actions, "Supprimer", () => { if (confirm("Supprimer " + p.nom + " ?")) { data.stocks.splice(i, 1); afficher(); } });
     $("produit").add(new Option(`${p.nom} (${p.qte} en stock)`, i));
   });
+
+  const totaux = new Map();
+  data.ventes.forEach(v => {
+    const t = totaux.get(v.nom) || { qte:0, total:0 };
+    t.qte += v.qte; t.total += v.total;
+    totaux.set(v.nom, t);
+  });
+  $("top").innerHTML = "";
+  [...totaux].sort((x, y) => y[1].qte - x[1].qte).slice(0, 5)
+    .forEach(([nom, t]) => ligne($("top"), [nom, t.qte, euros(t.total)]));
 
   try { localStorage.setItem("novera", JSON.stringify(data)); } catch (e) {}
 }
@@ -184,6 +214,7 @@ $("formVente").onsubmit = e => {
   e.preventDefault();
   const p = data.stocks[$("produit").value];
   const q = Number($("qteVente").value);
+  if (!p) { alert("Ajoute d'abord un produit."); return; }
   if (q > p.qte) { alert("Stock insuffisant : il reste " + p.qte); return; }
   p.qte -= q;
   data.ventes.push({ date:new Date().toLocaleDateString("fr-FR"), nom:p.nom, qte:q, total:q * p.vente, marge:q * (p.vente - p.achat) });
@@ -193,7 +224,7 @@ $("formVente").onsubmit = e => {
 
 $("formStock").onsubmit = e => {
   e.preventDefault();
-  data.stocks.push({ nom:$("nom").value, qte:Number($("qte").value), achat:Number($("achat").value), vente:Number($("vente").value) });
+  data.stocks.push({ nom:$("nom").value, qte:Number($("qte").value), achat:Number($("achat").value), vente:Number($("vente").value), seuil:$("seuil").value === "" ? 5 : Number($("seuil").value) });
   e.target.reset();
   afficher();
 };
