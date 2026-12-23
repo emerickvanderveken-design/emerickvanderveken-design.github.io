@@ -3,231 +3,290 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOVERA</title>
+<title>NOVERA - Gestion et maintenance</title>
 <style>
-  :root { --fond:#0b0910; --carte:#15111f; --bord:#2c2440; --violet:#8b5cf6; --clair:#c4b5fd; --texte:#f3f1f8; --gris:#a49db5; }
+  :root { --fond:#0b0910; --carte:#15111f; --bord:#2c2440; --violet:#7c3aed; --clair:#c4b5fd; --texte:#f3f1f8; --gris:#a49db5; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:system-ui, Arial, sans-serif; background:var(--fond); color:var(--texte); line-height:1.6; }
-  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:16px 24px; border-bottom:1px solid var(--bord); }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--bord); }
   .logo { font-size:1.5rem; font-weight:800; letter-spacing:4px; color:var(--clair); }
-  nav { display:flex; flex-wrap:wrap; gap:6px; }
-  nav button { background:none; border:0; color:var(--gris); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:.95rem; }
+  nav { display:flex; flex-wrap:wrap; gap:4px; }
+  nav button { background:none; border:0; color:var(--gris); padding:8px 12px; border-radius:8px; cursor:pointer; }
   nav button.actif { background:var(--violet); color:#fff; }
-  main { max-width:1000px; margin:auto; padding:32px 16px; }
-  section { display:none; }
-  section.actif { display:block; }
-  h1 { font-size:2.4rem; line-height:1.2; margin-bottom:16px; }
-  h2 { margin-bottom:16px; }
-  h3 { color:var(--clair); margin-bottom:6px; }
-  .intro { text-align:center; padding:40px 0; }
-  .intro p { color:var(--gris); max-width:600px; margin:0 auto 24px; }
-  .bouton { display:inline-block; background:var(--violet); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-size:1rem; cursor:pointer; text-decoration:none; }
-  .grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; margin-bottom:24px; }
-  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:20px; }
+  main { max-width:1150px; margin:auto; padding:28px 16px; }
+  h1 { font-size:2.3rem; line-height:1.2; margin-bottom:14px; }
+  h2 { margin-bottom:14px; }
+  h3 { color:var(--clair); margin-bottom:8px; }
+  .intro { text-align:center; padding:36px 0; }
+  .intro p, .info { color:var(--gris); }
+  .intro p { max-width:620px; margin:0 auto 22px; }
+  .info { font-size:.9rem; margin-bottom:14px; }
+  .bouton { background:var(--violet); color:#fff; border:0; border-radius:8px; padding:11px 20px; cursor:pointer; font-size:.95rem; }
+  .petit { padding:5px 10px; font-size:.8rem; margin:2px; }
+  .discret { background:var(--bord); }
+  .grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:14px; margin-bottom:18px; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .grille .carte { margin:0; }
   .carte p { color:var(--gris); }
-  .chiffre { font-size:1.8rem; font-weight:700; color:var(--clair); }
-  .info { color:var(--gris); font-size:.9rem; margin-bottom:16px; }
-  .graphe { display:flex; align-items:flex-end; gap:10px; height:200px; }
-  .colonne { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:.75rem; color:var(--gris); }
-  .barre { width:100%; background:linear-gradient(var(--violet), #4c1d95); border-radius:6px 6px 0 0; }
-  form { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
-  input, select { background:var(--carte); border:1px solid var(--bord); color:var(--texte); border-radius:8px; padding:10px; flex:1; min-width:130px; }
+  .chiffre { font-size:1.7rem; font-weight:700; color:var(--clair); }
+  form { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:12px; align-items:end; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--gris); }
+  input, select { background:var(--fond); border:1px solid var(--bord); color:var(--texte); border-radius:8px; padding:9px; width:100%; color-scheme:dark; }
   .defile { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:10px; border-bottom:1px solid var(--bord); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { text-align:left; padding:9px; border-bottom:1px solid var(--bord); vertical-align:top; }
   th { color:var(--gris); font-weight:500; }
-  .petit { padding:6px 10px; font-size:.85rem; margin-right:6px; }
-  .alerte { color:#fbbf24; font-weight:600; }
-  footer { text-align:center; color:var(--gris); padding:24px; font-size:.85rem; }
+  .retard { color:#f87171; font-weight:600; }
+  .bientot { color:#fbbf24; font-weight:600; }
+  .ligne { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:.85rem; }
+  .ligne span:first-child { width:110px; }
+  .jauge { flex:1; background:var(--bord); border-radius:6px; height:14px; overflow:hidden; }
+  .jauge div { background:var(--violet); height:100%; }
+  footer { text-align:center; color:var(--gris); padding:22px; font-size:.8rem; }
 </style>
 </head>
 <body>
 <header>
   <div class="logo">NOVERA</div>
-  <nav>
-    <button data-page="accueil" class="actif">Accueil</button>
-    <button data-page="bord">Tableau de bord</button>
-    <button data-page="ventes">Ventes</button>
-    <button data-page="stocks">Stocks</button>
-    <button data-page="contact">Contact</button>
-  </nav>
+  <nav id="menu"></nav>
 </header>
-
-<main>
-  <section id="accueil" class="actif">
-    <div class="intro">
-      <h1>Gérez votre entreprise<br>au même endroit</h1>
-      <p>NOVERA veut aider les commerces à suivre leurs ventes et leurs stocks sans jongler entre des dizaines d'applications.</p>
-      <button class="bouton" data-page="bord">Essayer la démo</button>
-    </div>
-    <div class="grille">
-      <div class="carte"><h3>Chiffre d'affaires</h3><p>Suivez vos revenus et votre marge en un coup d'œil.</p></div>
-      <div class="carte"><h3>Ventes</h3><p>Enregistrez chaque vente en quelques secondes.</p></div>
-      <div class="carte"><h3>Stocks</h3><p>Repérez les produits à recommander avant la rupture.</p></div>
-    </div>
-  </section>
-
-  <section id="bord">
-    <h2>Tableau de bord</h2>
-    <p class="info">Démonstration avec des données fictives, enregistrées uniquement dans votre navigateur.</p>
-    <div class="grille">
-      <div class="carte"><p>Chiffre d'affaires du mois</p><div class="chiffre" id="ca"></div></div>
-      <div class="carte"><p>Marge brute du mois</p><div class="chiffre" id="marge"></div></div>
-      <div class="carte"><p>Articles vendus</p><div class="chiffre" id="nb"></div></div>
-      <div class="carte"><p>Produits à recommander</p><div class="chiffre" id="alertes"></div></div>
-    </div>
-    <div class="carte"><h3>Chiffre d'affaires sur 6 mois</h3><div class="graphe" id="graphe"></div></div>
-    <div class="carte" style="margin-top:16px"><h3>Meilleures ventes</h3>
-      <div class="defile"><table><thead><tr><th>Produit</th><th>Vendus</th><th>Chiffre d'affaires</th></tr></thead><tbody id="top"></tbody></table></div>
-    </div>
-  </section>
-
-  <section id="ventes">
-    <h2>Ventes</h2>
-    <form id="formVente">
-      <select id="produit"></select>
-      <input id="qteVente" type="number" min="1" step="1" placeholder="Quantité" required>
-      <button class="bouton">Ajouter la vente</button>
-    </form>
-    <div class="defile"><table>
-      <thead><tr><th>Date</th><th>Produit</th><th>Quantité</th><th>Total</th></tr></thead>
-      <tbody id="listeVentes"></tbody>
-    </table></div>
-  </section>
-
-  <section id="stocks">
-    <h2>Stocks</h2>
-    <form id="formStock">
-      <input id="nom" placeholder="Nom du produit" required>
-      <input id="qte" type="number" min="0" step="1" placeholder="Quantité" required>
-      <input id="achat" type="number" min="0" step="0.01" placeholder="Prix d'achat (€)" required>
-      <input id="vente" type="number" min="0" step="0.01" placeholder="Prix de vente (€)" required>
-      <input id="seuil" type="number" min="0" step="1" placeholder="Alerte à partir de (5)">
-      <button class="bouton">Ajouter le produit</button>
-    </form>
-    <div class="defile"><table>
-      <thead><tr><th>Produit</th><th>En stock</th><th>Prix de vente</th><th>État</th><th>Actions</th></tr></thead>
-      <tbody id="listeStocks"></tbody>
-    </table></div>
-  </section>
-
-  <section id="contact">
-    <h2>Contact</h2>
-    <div class="carte">
-      <p>Vous voulez en savoir plus sur NOVERA ? Écrivez-nous.</p><br>
-      <!-- Remplace les 2 adresses ci-dessous par la tienne -->
-      <a class="bouton" href="mailto:contact@exemple.com">contact@exemple.com</a>
-    </div>
-  </section>
-</main>
-
-<footer>© 2026 NOVERA · Projet en cours de création</footer>
+<main id="page"></main>
+<footer>© 2026 NOVERA · Version de démonstration</footer>
 
 <script>
-const depart = {
-  stocks: [
-    { nom:"Café en grains 1 kg", qte:24, achat:11, vente:19 },
-    { nom:"Tasse", qte:4, achat:3, vente:8 },
-    { nom:"Sirop vanille", qte:12, achat:4, vente:9 }
-  ],
-  ventes: [
-    { date:"Démo", nom:"Café en grains 1 kg", qte:40, total:760, marge:320 },
-    { date:"Démo", nom:"Tasse", qte:25, total:200, marge:125 }
-  ]
-};
+const CLE = "novera-maintenance";
+const vide = () => ({ profil:null, machines:[], interventions:[], commandes:[], clients:[], pieces:[], employes:[] });
+let data = vide();
+try { data = Object.assign(vide(), JSON.parse(localStorage.getItem(CLE))); } catch (e) {}
 
-let data = depart;
-try { data = JSON.parse(localStorage.getItem("novera")) || depart; } catch (e) {}
-
-const $ = id => document.getElementById(id);
-const euros = n => n.toLocaleString("fr-FR", { style:"currency", currency:"EUR" });
-
-function ligne(tbody, valeurs, classeFin) {
-  const tr = document.createElement("tr");
-  valeurs.forEach((v, i) => {
-    const td = document.createElement("td");
-    td.textContent = v;
-    if (classeFin && i === valeurs.length - 1) td.className = classeFin;
-    tr.appendChild(td);
-  });
-  tbody.appendChild(tr);
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify(data)); }
+  catch (e) { alert("Impossible d'enregistrer dans ce navigateur."); }
 }
 
-function bouton(parent, texte, action) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "bouton petit";
-  b.textContent = texte;
-  b.onclick = action;
-  parent.appendChild(b);
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const euros = n => Number(n || 0).toLocaleString("fr-FR", { style:"currency", currency:"EUR" });
+const jour = d => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR") : "—";
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const aujourdhui = () => iso(new Date());
+
+// Champs : [clé, libellé, type, options, obligatoire]
+const CHAMPS_PROFIL = [
+  ["nom","Nom de l'entreprise","text",null,true],
+  ["email","E-mail de l'entreprise","email",null,true],
+  ["adresse","Adresse","text",null,true],
+  ["cp","Code postal","text",null,true],
+  ["ville","Ville","text",null,true],
+  ["tel","Téléphone","tel"],
+  ["siret","SIRET","text"],
+  ["activite","Secteur d'activité","text"],
+  ["effectif","Nombre de salariés","number"],
+  ["objectif","Objectif de chiffre d'affaires annuel (€)","number"]
+];
+
+const SECTIONS = {
+  machines: { titre:"Machines", champs:[
+    ["nom","Machine","text",null,true], ["reference","Référence","text",null,true], ["emplacement","Emplacement / atelier","text"],
+    ["derniere","Dernière révision","date",null,true], ["intervalle","Révision tous les (mois)","number",null,true] ] },
+  interventions: { titre:"Interventions", champs:[
+    ["date","Date","date",null,true], ["machine","Machine (référence)","text",null,true], ["type","Type","select",["Préventive","Dépannage","Contrôle"]],
+    ["technicien","Technicien","text"], ["description","Description","text"], ["cout","Coût (€)","number"], ["statut","Statut","select",["Prévue","En cours","Terminée"]] ] },
+  commandes: { titre:"Commandes reçues", champs:[
+    ["date","Date","date",null,true], ["objet","Objet de la commande","text",null,true], ["quantite","Nombre","number",null,true], ["prix","Prix unitaire (€)","number",null,true],
+    ["demandeur","Nom du demandeur","text",null,true], ["societe","Société","text"], ["email","E-mail","email"], ["tel","Téléphone","tel"], ["adresse","Adresse","text"],
+    ["statut","Statut","select",["Reçue","En préparation","Livrée","Annulée"]] ] },
+  clients: { titre:"Clients", champs:[
+    ["societe","Société","text",null,true], ["contact","Contact","text"], ["email","E-mail","email"], ["tel","Téléphone","tel"], ["adresse","Adresse","text"] ] },
+  pieces: { titre:"Stock de pièces", champs:[
+    ["nom","Pièce","text",null,true], ["reference","Référence","text"], ["quantite","Quantité","number",null,true], ["seuil","Seuil d'alerte","number",null,true], ["prix","Prix d'achat (€)","number"] ] },
+  employes: { titre:"Équipe", champs:[
+    ["nom","Nom","text",null,true], ["poste","Poste","text"], ["email","E-mail","email"], ["tel","Téléphone","tel"] ] }
+};
+
+let page = "accueil";
+let edition = null;
+
+function champ([cle, libelle, type, options, requis], valeur) {
+  const req = requis ? "required" : "";
+  if (type === "select") return `<label>${libelle}<select name="${cle}">${options.map(o => `<option ${o === valeur ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
+  const extra = type === "number" ? `min="${cle === "intervalle" ? 1 : 0}" step="any"` : "";
+  return `<label>${libelle}${requis ? " *" : ""}<input name="${cle}" type="${type}" value="${esc(valeur)}" ${extra} ${req}></label>`;
+}
+
+function prochaine(m) {
+  const d = new Date(m.derniere + "T12:00");
+  const jourDuMois = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + Number(m.intervalle));
+  d.setDate(Math.min(jourDuMois, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return iso(d);
+}
+
+function etat(m) {
+  const jours = Math.round((new Date(prochaine(m)) - new Date(aujourdhui())) / 86400000);
+  if (jours < 0) return ["En retard", "retard"];
+  if (jours <= 30) return ["Bientôt", "bientot"];
+  return ["À jour", ""];
+}
+
+const total = c => Number(c.quantite) * Number(c.prix);
+
+function aller(p) { page = p; edition = null; afficher(); }
+
+function menu() {
+  const liens = data.profil
+    ? [["accueil","Accueil"], ["tableau","Statistiques"], ...Object.entries(SECTIONS).map(([k, s]) => [k, s.titre]), ["profil","Profil"]]
+    : [["accueil","Accueil"], ["profil","Créer mon profil"]];
+  $("#menu").innerHTML = liens.map(([k, t]) => `<button data-p="${k}" class="${k === page ? "actif" : ""}">${t}</button>`).join("");
+  document.querySelectorAll("#menu button").forEach(b => b.onclick = () => aller(b.dataset.p));
+}
+
+function accueil() {
+  $("#page").innerHTML = `
+    <div class="intro">
+      <h1>La maintenance et la gestion<br>de votre entreprise au même endroit</h1>
+      <p>NOVERA aide les entreprises industrielles à suivre leurs machines, leurs interventions, leurs commandes et leurs pièces.</p>
+      <button class="bouton" id="commencer">${data.profil ? "Ouvrir mon tableau de bord" : "Créer mon profil"}</button>
+    </div>
+    <div class="grille">
+      <div class="carte"><h3>Machines</h3><p>Références, dernières révisions et alertes de retard.</p></div>
+      <div class="carte"><h3>Commandes</h3><p>Objet, quantité, prix et coordonnées du demandeur.</p></div>
+      <div class="carte"><h3>Statistiques</h3><p>Chiffre d'affaires comparé à votre objectif.</p></div>
+      <div class="carte"><h3>Organisation</h3><p>Interventions, clients, stock de pièces et équipe.</p></div>
+    </div>`;
+  $("#commencer").onclick = () => aller(data.profil ? "tableau" : "profil");
+}
+
+function profil() {
+  const p = data.profil || {};
+  $("#page").innerHTML = `
+    <h2>${data.profil ? "Profil de l'entreprise" : "Créer mon profil"}</h2>
+    <p class="info">Démonstration : les informations restent uniquement dans ce navigateur. N'y saisissez pas de données sensibles.</p>
+    <div class="carte"><form id="f">${CHAMPS_PROFIL.map(c => champ(c, p[c[0]])).join("")}<button class="bouton">Enregistrer</button></form></div>
+    <div class="carte"><h3>Mes données</h3>
+      <button class="bouton petit" id="exporter">Télécharger une sauvegarde</button>
+      <label class="info">Restaurer une sauvegarde<input type="file" id="importer" accept=".json"></label>
+      <button class="bouton petit discret" id="exemple">Charger des exemples</button>
+      <button class="bouton petit discret" id="effacer">Tout effacer</button>
+    </div>`;
+  $("#f").onsubmit = e => {
+    e.preventDefault();
+    data.profil = Object.fromEntries(new FormData(e.target));
+    sauver(); aller("tableau");
+  };
+  $("#exporter").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:"application/json" }));
+    a.download = "novera-sauvegarde.json";
+    a.click();
+  };
+  $("#importer").onchange = async e => {
+    try {
+      const lu = JSON.parse(await e.target.files[0].text());
+      if (!lu || !Object.keys(SECTIONS).every(k => Array.isArray(lu[k]))) throw 0;
+      if (!confirm("Remplacer les données actuelles par cette sauvegarde ?")) return;
+      data = Object.assign(vide(), lu); sauver(); aller("accueil");
+    } catch (err) { alert("Ce fichier n'est pas une sauvegarde NOVERA."); }
+  };
+  $("#exemple").onclick = () => {
+    if (!confirm("Remplacer les machines, commandes, etc. par des exemples fictifs ?")) return;
+    const t = aujourdhui();
+    Object.assign(data, {
+      machines:[ { nom:"Presse hydraulique", reference:"PR-001", emplacement:"Atelier A", derniere:"2026-03-10", intervalle:"6" }, { nom:"Compresseur", reference:"CP-014", emplacement:"Atelier B", derniere:t, intervalle:"12" } ],
+      interventions:[ { date:t, machine:"PR-001", type:"Préventive", technicien:"Technicien exemple", description:"Vidange et contrôle", cout:"180", statut:"Prévue" } ],
+      commandes:[ { date:t, objet:"Pièces de rechange", quantite:"20", prix:"45", demandeur:"Personne Exemple", societe:"Société Exemple", email:"achat@exemple.com", tel:"00 00 00 00 00", adresse:"1 rue Exemple", statut:"Reçue" } ],
+      clients:[ { societe:"Société Exemple", contact:"Personne Exemple", email:"achat@exemple.com", tel:"00 00 00 00 00", adresse:"1 rue Exemple" } ],
+      pieces:[ { nom:"Joint hydraulique", reference:"J-20", quantite:"3", seuil:"5", prix:"12" } ],
+      employes:[ { nom:"Technicien exemple", poste:"Maintenance", email:"", tel:"" } ]
+    });
+    sauver(); alert("Exemples chargés.");
+  };
+  $("#effacer").onclick = () => {
+    if (confirm("Effacer définitivement toutes les données ?")) { data = vide(); sauver(); aller("accueil"); }
+  };
+}
+
+function tableau() {
+  const annee = aujourdhui().slice(0, 4);
+  const valides = data.commandes.filter(c => c.statut !== "Annulée" && c.date.startsWith(annee));
+  const ca = valides.reduce((s, c) => s + total(c), 0);
+  const objectif = Number(data.profil.objectif);
+  const effectif = Number(data.profil.effectif);
+  const retard = data.machines.filter(m => etat(m)[0] === "En retard").length;
+  const bas = data.pieces.filter(p => Number(p.quantite) <= Number(p.seuil)).length;
+  const cout = data.interventions.filter(i => i.date.startsWith(annee) && i.statut === "Terminée").reduce((s, i) => s + Number(i.cout), 0);
+  const mois = Array(12).fill(0);
+  valides.forEach(c => mois[Number(c.date.slice(5, 7)) - 1] += total(c));
+  const max = Math.max(...mois, 1);
+  const noms = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const carte = (t, v) => `<div class="carte"><p>${t}</p><div class="chiffre">${v}</div></div>`;
+  $("#page").innerHTML = `
+    <h2>Statistiques de ${esc(data.profil.nom)}</h2>
+    <p class="info">${esc(data.profil.activite)} ${data.profil.ville ? "· " + esc(data.profil.ville) : ""} · année ${annee}</p>
+    <div class="grille">
+      ${carte("Chiffre d'affaires (commandes non annulées)", euros(ca))}
+      ${carte("Objectif atteint", objectif ? Math.round(ca / objectif * 100) + " %" : "À renseigner")}
+      ${carte("CA par salarié", effectif ? euros(ca / effectif) : "À renseigner")}
+      ${carte("Coût des interventions terminées", euros(cout))}
+      ${carte("Machines suivies", data.machines.length)}
+      ${carte("Machines en retard de révision", retard)}
+      ${carte("Commandes à traiter", data.commandes.filter(c => c.statut === "Reçue" || c.statut === "En préparation").length)}
+      ${carte("Pièces à recommander", bas)}
+    </div>
+    <div class="carte"><h3>Chiffre d'affaires par mois</h3>
+      ${mois.map((m, i) => `<div class="ligne"><span>${noms[i]}</span><div class="jauge"><div style="width:${m / max * 100}%"></div></div><span>${euros(m)}</span></div>`).join("")}
+    </div>`;
+}
+
+function liste(cle) {
+  const s = SECTIONS[cle];
+  const item = edition === null ? {} : data[cle][edition];
+  const valeur = c => item[c[0]] ?? (c[2] === "date" && c[0] === "date" ? aujourdhui() : "");
+  const afficherVal = (c, v) => c[2] === "date" ? jour(v) : c[0] === "prix" || c[0] === "cout" ? euros(v) : esc(v);
+  const colonnes = s.champs.map(c => c[1]);
+  if (cle === "machines") colonnes.push("Prochaine révision", "État");
+  if (cle === "commandes") colonnes.push("Total");
+  if (cle === "pieces") colonnes.push("État");
+
+  const lignes = data[cle].map((x, i) => {
+    let extra = "";
+    if (cle === "machines") extra = `<td>${jour(prochaine(x))}</td><td class="${etat(x)[1]}">${etat(x)[0]}</td>`;
+    if (cle === "commandes") extra = `<td>${euros(total(x))}</td>`;
+    if (cle === "pieces") extra = Number(x.quantite) <= Number(x.seuil) ? `<td class="bientot">À recommander</td>` : "<td>OK</td>";
+    return `<tr>${s.champs.map(c => `<td>${afficherVal(c, x[c[0]])}</td>`).join("")}${extra}<td>
+      ${cle === "machines" ? `<button class="bouton petit" data-reviser="${i}">Révisée aujourd'hui</button>` : ""}
+      <button class="bouton petit discret" data-modifier="${i}">Modifier</button>
+      <button class="bouton petit discret" data-supprimer="${i}">Supprimer</button></td></tr>`;
+  }).join("");
+
+  $("#page").innerHTML = `
+    <h2>${s.titre}</h2>
+    <div class="carte"><h3>${edition === null ? "Ajouter" : "Modifier"}</h3>
+      <form id="f">${s.champs.map(c => champ(c, valeur(c))).join("")}<button class="bouton">Enregistrer</button></form>
+    </div>
+    <div class="carte defile">${data[cle].length ? `<table><thead><tr>${colonnes.map(c => `<th>${c}</th>`).join("")}<th>Actions</th></tr></thead><tbody>${lignes}</tbody></table>` : "<p>Rien pour le moment. Remplissez le formulaire pour commencer.</p>"}</div>`;
+
+  $("#f").onsubmit = e => {
+    e.preventDefault();
+    const x = Object.fromEntries(new FormData(e.target));
+    if (edition === null) data[cle].push(x); else data[cle][edition] = x;
+    sauver(); aller(cle);
+  };
+  document.querySelectorAll("[data-modifier]").forEach(b => b.onclick = () => { edition = Number(b.dataset.modifier); afficher(); scrollTo(0, 0); });
+  document.querySelectorAll("[data-supprimer]").forEach(b => b.onclick = () => {
+    if (confirm("Supprimer cette ligne ?")) { data[cle].splice(Number(b.dataset.supprimer), 1); sauver(); aller(cle); }
+  });
+  document.querySelectorAll("[data-reviser]").forEach(b => b.onclick = () => { data[cle][b.dataset.reviser].derniere = aujourdhui(); sauver(); aller(cle); });
 }
 
 function afficher() {
-  const ca = data.ventes.reduce((s, v) => s + v.total, 0);
-  $("ca").textContent = euros(ca);
-  $("marge").textContent = euros(data.ventes.reduce((s, v) => s + v.marge, 0));
-  $("nb").textContent = data.ventes.reduce((s, v) => s + v.qte, 0);
-  $("alertes").textContent = data.stocks.filter(p => p.qte <= (p.seuil ?? 5)).length;
-
-  const mois = ["Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
-  const montants = [620, 540, 780, 850, 910, ca];
-  const max = Math.max(...montants);
-  $("graphe").innerHTML = montants.map((m, i) =>
-    `<div class="colonne"><span>${Math.round(m)} €</span><div class="barre" style="height:${m / max * 80}%"></div><span>${mois[i]}</span></div>`
-  ).join("");
-
-  $("listeVentes").innerHTML = "";
-  data.ventes.slice().reverse().forEach(v => ligne($("listeVentes"), [v.date, v.nom, v.qte, euros(v.total)]));
-
-  $("listeStocks").innerHTML = "";
-  $("produit").innerHTML = "";
-  data.stocks.forEach((p, i) => {
-    const bas = p.qte <= (p.seuil ?? 5);
-    ligne($("listeStocks"), [p.nom, p.qte, euros(p.vente), bas ? "À recommander" : "OK"]);
-    const tr = $("listeStocks").lastChild;
-    if (bas) tr.lastChild.className = "alerte";
-    const actions = tr.insertCell();
-    bouton(actions, "+10", () => { p.qte += 10; afficher(); });
-    bouton(actions, "Supprimer", () => { if (confirm("Supprimer " + p.nom + " ?")) { data.stocks.splice(i, 1); afficher(); } });
-    $("produit").add(new Option(`${p.nom} (${p.qte} en stock)`, i));
-  });
-
-  const totaux = new Map();
-  data.ventes.forEach(v => {
-    const t = totaux.get(v.nom) || { qte:0, total:0 };
-    t.qte += v.qte; t.total += v.total;
-    totaux.set(v.nom, t);
-  });
-  $("top").innerHTML = "";
-  [...totaux].sort((x, y) => y[1].qte - x[1].qte).slice(0, 5)
-    .forEach(([nom, t]) => ligne($("top"), [nom, t.qte, euros(t.total)]));
-
-  try { localStorage.setItem("novera", JSON.stringify(data)); } catch (e) {}
+  menu();
+  if (page === "accueil") accueil();
+  else if (page === "profil") profil();
+  else if (page === "tableau") tableau();
+  else liste(page);
 }
-
-document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("section").forEach(s => s.classList.toggle("actif", s.id === b.dataset.page));
-  document.querySelectorAll("nav button").forEach(n => n.classList.toggle("actif", n.dataset.page === b.dataset.page));
-});
-
-$("formVente").onsubmit = e => {
-  e.preventDefault();
-  const p = data.stocks[$("produit").value];
-  const q = Number($("qteVente").value);
-  if (!p) { alert("Ajoute d'abord un produit."); return; }
-  if (q > p.qte) { alert("Stock insuffisant : il reste " + p.qte); return; }
-  p.qte -= q;
-  data.ventes.push({ date:new Date().toLocaleDateString("fr-FR"), nom:p.nom, qte:q, total:q * p.vente, marge:q * (p.vente - p.achat) });
-  e.target.reset();
-  afficher();
-};
-
-$("formStock").onsubmit = e => {
-  e.preventDefault();
-  data.stocks.push({ nom:$("nom").value, qte:Number($("qte").value), achat:Number($("achat").value), vente:Number($("vente").value), seuil:$("seuil").value === "" ? 5 : Number($("seuil").value) });
-  e.target.reset();
-  afficher();
-};
 
 afficher();
 </script>
